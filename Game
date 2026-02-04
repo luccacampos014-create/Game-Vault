@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GameVault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      box-sizing: border-box;
+    }
+    
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+    
+    .font-body {
+      font-family: 'Rajdhani', sans-serif;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.6); }
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .animate-glow {
+      animation: glow 2s ease-in-out infinite;
+    }
+    
+    .animate-spin {
+      animation: spin 1s linear infinite;
+    }
+    
+    .game-card {
+      animation: slideIn 0.6s ease-out forwards;
+    }
+    
+    .hex-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l25.98 15v30L30 60 4.02 45V15z' fill='none' stroke='%2300ff88' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
+    }
+    
+    .gradient-border {
+      position: relative;
+    }
+    
+    .gradient-border::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 2px;
+      background: linear-gradient(135deg, #00ff88, #00d4ff, #ff00aa);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full font-body">
+  <div id="app-wrapper" class="h-full w-full overflow-auto"><!-- Navigation -->
+   <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b" style="background: rgba(10, 10, 15, 0.9); border-color: rgba(0, 255, 136, 0.2);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex items-center justify-between h-16">
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 relative animate-float">
+        <svg viewbox="0 0 40 40" class="w-full h-full"><defs>
+          <lineargradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+           <stop offset="0%" style="stop-color:#00ff88" />
+           <stop offset="100%" style="stop-color:#00d4ff" />
+          </lineargradient>
+         </defs> <polygon points="20,2 38,12 38,28 20,38 2,28 2,12" fill="none" stroke="url(#logoGrad)" stroke-width="2" /> <path d="M12 16h6v8h-6zM22 16h6v8h-6zM16 14v12M24 14v12" stroke="url(#logoGrad)" stroke-width="2" fill="none" />
+        </svg>
+       </div><span id="site-title" class="font-display text-xl font-bold tracking-wider" style="background: linear-gradient(90deg, #00ff88, #00d4ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">GAMEVAULT</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8"><a href="#hero" class="nav-link text-sm font-semibold tracking-wide transition-all duration-300 hover:scale-105" style="color: #a0aec0; text-decoration: none;">HOME</a> <a href="#games" class="nav-link text-sm font-semibold tracking-wide transition-all duration-300 hover:scale-105" style="color: #a0aec0; text-decoration: none;">GAMES</a> <a href="#sites" class="nav-link text-sm font-semibold tracking-wide transition-all duration-300 hover:scale-105" style="color: #a0aec0; text-decoration: none;">SITES</a> <a href="#news" class="nav-link text-sm font-semibold tracking-wide transition-all duration-300 hover:scale-105" style="color: #a0aec0; text-decoration: none;">NEWS</a> <a href="#community" class="nav-link text-sm font-semibold tracking-wide transition-all duration-300 hover:scale-105" style="color: #a0aec0; text-decoration: none;">COMMUNITY</a>
+      </div>
+     </div>
+    </div>
+   </nav><!-- Hero Section -->
+   <section id="hero" class="relative min-h-screen flex items-center hex-pattern" style="background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0f0f1a 100%); padding-top: 80px;">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+     <div class="absolute top-20 left-10 w-72 h-72 rounded-full opacity-20 blur-3xl" style="background: #00ff88;"></div>
+     <div class="absolute bottom-20 right-10 w-96 h-96 rounded-full opacity-15 blur-3xl" style="background: #00d4ff;"></div>
+     <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-10 blur-3xl" style="background: #ff00aa;"></div>
+    </div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+     <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="space-y-8">
+       <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold tracking-widest" style="background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); color: #00ff88;"><span class="w-2 h-2 rounded-full animate-pulse" style="background: #00ff88;"></span> NEW RELEASES AVAILABLE
+       </div>
+       <h1 id="hero-heading" class="font-display text-5xl md:text-7xl font-black leading-tight" style="color: #ffffff;">LEVEL UP YOUR<br><span style="background: linear-gradient(90deg, #00ff88, #00d4ff, #ff00aa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">GAMING</span></h1>
+       <p id="hero-subtext" class="text-xl leading-relaxed max-w-lg" style="color: #a0aec0;">Discover the ultimate gaming destination. Explore thousands of titles, connect with players worldwide, and dominate the leaderboards.</p>
+       <div class="flex flex-wrap gap-4"><button class="group px-8 py-4 rounded-xl font-display font-bold tracking-wider transition-all duration-300 hover:scale-105 flex items-center gap-3" style="background: linear-gradient(135deg, #00ff88, #00d4ff); color: #0a0a0f;">
+         <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="currentColor" viewbox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" />
+         </svg> PLAY NOW </button> <a href="#games" class="px-8 py-4 rounded-xl font-display font-bold tracking-wider transition-all duration-300 hover:scale-105 gradient-border inline-block" style="background: transparent; color: #ffffff; text-decoration: none;"> EXPLORE </a>
+       </div>
+       <div class="flex items-center gap-8 pt-4">
+        <div class="text-center">
+         <div class="font-display text-3xl font-black" style="color: #00ff88;">
+          50K+
+         </div>
+         <div class="text-sm" style="color: #a0aec0;">
+          Active Players
+         </div>
+        </div>
+        <div class="w-px h-12" style="background: rgba(255,255,255,0.2);"></div>
+        <div class="text-center">
+         <div class="font-display text-3xl font-black" style="color: #00d4ff;">
+          2.5K
+         </div>
+         <div class="text-sm" style="color: #a0aec0;">
+          Games
+         </div>
+        </div>
+        <div class="w-px h-12" style="background: rgba(255,255,255,0.2);"></div>
+        <div class="text-center">
+         <div class="font-display text-3xl font-black" style="color: #ff00aa;">
+          99%
+         </div>
+         <div class="text-sm" style="color: #a0aec0;">
+          Satisfaction
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="relative"><a href="https://diep.io/" target="_blank" rel="noopener noreferrer" class="block relative rounded-3xl overflow-hidden gradient-border transition-all duration-300 hover:scale-105 cursor-pointer" style="background: rgba(26, 26, 46, 0.8); backdrop-filter: blur(20px);">
+        <div class="aspect-video relative overflow-hidden">
+         <div class="absolute inset-0" style="background: linear-gradient(135deg, #1a1a2e 0%, #2d1f4e 50%, #0f2027 100%);">
+          <svg class="w-full h-full" viewbox="0 0 400 225"><defs>
+            <lineargradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+             <stop offset="0%" style="stop-color:#1a0a2e" />
+             <stop offset="50%" style="stop-color:#2d1f4e" />
+             <stop offset="100%" style="stop-color:#0f2027" />
+            </lineargradient>
+           </defs> <rect fill="url(#skyGrad)" width="400" height="225" /> <circle cx="50" cy="30" r="1" fill="#ffffff" opacity="0.8" /> <circle cx="120" cy="50" r="1.5" fill="#00ff88" opacity="0.6" /> <circle cx="200" cy="25" r="1" fill="#ffffff" opacity="0.7" /> <circle cx="280" cy="45" r="1.2" fill="#00d4ff" opacity="0.5" /> <circle cx="350" cy="35" r="1" fill="#ffffff" opacity="0.8" /> <circle cx="80" cy="70" r="0.8" fill="#ff00aa" opacity="0.6" /> <polygon points="0,225 100,120 200,180 300,100 400,160 400,225" fill="#0a0a0f" opacity="0.8" /> <polygon points="0,225 150,140 250,190 350,130 400,170 400,225" fill="#1a1a2e" opacity="0.9" /> <g transform="translate(180, 100)">
+            <ellipse cx="20" cy="80" rx="25" ry="5" fill="#00ff88" opacity="0.3" />
+            <rect x="10" y="40" width="20" height="40" rx="3" fill="#0a0a0f" />
+            <circle cx="20" cy="30" r="15" fill="#0a0a0f" />
+            <rect x="0" y="50" width="10" height="25" rx="2" fill="#0a0a0f" transform="rotate(-20, 5, 50)" />
+            <rect x="30" y="50" width="10" height="25" rx="2" fill="#0a0a0f" transform="rotate(20, 35, 50)" />
+            <rect x="35" y="20" width="4" height="50" rx="1" fill="#00ff88" />
+            <rect x="35" y="20" width="4" height="50" rx="1" fill="#00ff88" opacity="0.5" filter="blur(3px)" />
+           </g>
+          </svg>
+         </div>
+         <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+         <div class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold" style="background: #ff00aa; color: white;">
+          NEW
+         </div>
+        </div>
+        <div class="p-6 space-y-4">
+         <div class="flex items-center justify-between">
+          <h3 class="font-display text-2xl font-bold" style="color: #ffffff;">CYBER LEGENDS</h3>
+          <div class="flex items-center gap-1">
+           <svg class="w-5 h-5" fill="#fbbf24" viewbox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+           </svg><span class="font-bold" style="color: #fbbf24;">4.9</span>
+          </div>
+         </div>
+         <p class="text-sm" style="color: #a0aec0;">Experience the ultimate cyberpunk adventure in this action-packed RPG.</p>
+         <div class="flex items-center gap-3"><span class="px-3 py-1 rounded-full text-xs font-semibold" style="background: rgba(0, 255, 136, 0.2); color: #00ff88;">RPG</span> <span class="px-3 py-1 rounded-full text-xs font-semibold" style="background: rgba(0, 212, 255, 0.2); color: #00d4ff;">ACTION</span> <span class="px-3 py-1 rounded-full text-xs font-semibold" style="background: rgba(255, 0, 170, 0.2); color: #ff00aa;">MULTIPLAYER</span>
+         </div>
+        </div></a>
+      </div>
+     </div>
+    </div>
+   </section><!-- Featured Games Section -->
+   <section id="games" class="py-20" style="background: #0a0a0f; scroll-margin-top: 80px;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-12">
+      <div>
+       <h2 id="featured-title" class="font-display text-4xl font-black" style="color: #ffffff;">FEATURED GAMES</h2>
+       <p class="mt-2" style="color: #a0aec0;">Community-powered game collection</p>
+      </div>
+      <div class="flex gap-3"><button id="submit-game-btn" class="px-6 py-3 rounded-lg font-display text-sm font-bold tracking-wider transition-all duration-300 hover:scale-105" style="background: linear-gradient(135deg, #ff00aa, #00d4ff); color: #ffffff;"> ������� SUBMIT GAME </button> <button id="add-game-btn" class="px-6 py-3 rounded-lg font-display text-sm font-bold tracking-wider transition-all duration-300 hover:scale-105" style="background: linear-gradient(135deg, #00ff88, #00d4ff); color: #0a0a0f;"> + ADD GAME </button>
+      </div>
+     </div>
+     <div id="games-container" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"><!-- Games will be rendered here -->
+     </div>
+     <div id="empty-state" class="text-center py-20" style="display: none;">
+      <svg class="w-24 h-24 mx-auto mb-6 opacity-30" fill="none" stroke="#00ff88" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+      </svg>
+      <h3 class="font-display text-2xl font-bold mb-3" style="color: #ffffff;">No Games Yet</h3>
+      <p class="mb-6" style="color: #a0aec0;">Start building your collection by adding your first game!</p><button class="px-8 py-3 rounded-lg font-display font-bold tracking-wider transition-all duration-300 hover:scale-105" style="background: linear-gradient(135deg, #00ff88, #00d4ff); color: #0a0a0f;"> ADD YOUR FIRST GAME </button>
+     </div>
+     <div id="limit-warning" class="mt-6 p-4 rounded-lg border-2" style="display: none; background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: #fca5a5;">
+      <div class="flex items-center gap-3">
+       <svg class="w-6 h-6 flex-shrink-0" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+       </svg>
+       <div>
+        <div class="font-bold">
+         Limit Reached
+        </div>
+        <div class="text-sm">
+         You've reached the maximum of 999 games. Please delete some games to add new ones.
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Add/Edit Game Modal -->
+   <div id="game-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" style="display: none;">
+    <div class="relative rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto gradient-border" style="background: #1a1a2e;">
+     <div class="p-8">
+      <div class="flex items-center justify-between mb-6">
+       <h2 class="font-display text-3xl font-black" style="color: #ffffff;" id="modal-title">ADD NEW GAME</h2><button id="close-modal" class="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110" style="background: rgba(255, 255, 255, 0.1); color: #ffffff;">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg></button>
+      </div>
+      <form id="game-form" class="space-y-6">
+       <div><label for="game-title" class="block text-sm font-bold mb-2" style="color: #ffffff;">Game Title</label> <input type="text" id="game-title" required class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #00ff88; outline: none;" placeholder="Enter game title">
+       </div>
+       <div><label for="game-genre" class="block text-sm font-bold mb-2" style="color: #ffffff;">Genre</label> <input type="text" id="game-genre" required class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #00ff88; outline: none;" placeholder="e.g., Action, RPG, Strategy">
+       </div>
+       <div><label for="game-description" class="block text-sm font-bold mb-2" style="color: #ffffff;">Description</label> <textarea id="game-description" required rows="3" class="w-full px-4 py-3 rounded-lg font-body text-base resize-none" style="background: #2d2d3e; color: #ffffff; border: 2px solid #00ff88; outline: none;" placeholder="Brief game description"></textarea>
+       </div>
+       <div><label for="game-url" class="block text-sm font-bold mb-2" style="color: #ffffff;">Game URL</label> <input type="url" id="game-url" required class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #00ff88; outline: none;" placeholder="https://example.com/game">
+        <p class="text-xs mt-2" style="color: #a0aec0;">External game link (opens in new tab)</p>
+       </div>
+       <div><label for="game-embed-url" class="block text-sm font-bold mb-2" style="color: #ffffff;">Canva Code Embed URL (optional)</label> <input type="url" id="game-embed-url" class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #00ff88; outline: none;" placeholder="https://embed.canva.com/...">
+        <p class="text-xs mt-2" style="color: #a0aec0;">Embeddable Canva Code game (plays directly in modal)</p>
+       </div>
+       <div class="grid sm:grid-cols-2 gap-6">
+        <div><label for="game-price" class="block text-sm font-bold mb-2" style="color: #ffffff;">Price</label> <input type="text" id="game-price" required class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #00ff88; outline: none;" placeholder="e.g., FREE, $29.99">
+        </div>
+        <div><label for="game-rating" class="block text-sm font-bold mb-2" style="color: #ffffff;">Rating (1-5)</label> <input type="number" id="game-rating" required min="1" max="5" step="0.1" class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #00ff88; outline: none;" placeholder="4.5">
+        </div>
+       </div>
+       <div class="grid sm:grid-cols-2 gap-6">
+        <div><label class="flex items-center gap-3 cursor-pointer"> <input type="checkbox" id="game-new" class="w-5 h-5 rounded" style="accent-color: #00ff88;"> <span class="font-bold" style="color: #ffffff;">Mark as NEW</span> </label>
+        </div>
+        <div><label for="game-discount" class="block text-sm font-bold mb-2" style="color: #ffffff;">Discount (optional)</label> <input type="text" id="game-discount" class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #00ff88; outline: none;" placeholder="-40%">
+        </div>
+       </div>
+       <div class="flex gap-4 pt-4"><button type="submit" id="submit-btn" class="flex-1 px-6 py-4 rounded-lg font-display font-bold tracking-wider transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #00ff88, #00d4ff); color: #0a0a0f;"> <span id="submit-text">ADD GAME</span>
+         <svg id="submit-spinner" class="w-5 h-5 animate-spin" style="display: none;" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+         </svg></button> <button type="button" id="cancel-btn" class="px-6 py-4 rounded-lg font-display font-bold tracking-wider transition-all duration-300 hover:scale-105" style="background: rgba(255, 255, 255, 0.1); color: #ffffff;"> CANCEL </button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div><!-- Game Player Modal -->
+   <div id="game-player-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" style="display: none;">
+    <div class="relative rounded-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden gradient-border" style="background: #1a1a2e;">
+     <div class="flex items-center justify-between p-6" style="background: #0a0a0f; border-bottom: 1px solid rgba(255,255,255,0.1);">
+      <div>
+       <h2 id="player-game-title" class="font-display text-2xl font-black" style="color: #ffffff;">GAME TITLE</h2>
+       <p class="text-sm" style="color: #a0aec0;">Press ESC or click close to exit</p>
+      </div><button id="close-player" class="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110" style="background: rgba(255, 255, 255, 0.1); color: #ffffff;">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div>
+     <div class="aspect-video relative" style="background: #000000;"><iframe id="game-iframe" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+     </div>
+    </div>
+   </div><!-- Delete Confirmation -->
+   <div id="delete-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" style="display: none;">
+    <div class="relative rounded-2xl max-w-md w-full gradient-border" style="background: #1a1a2e;">
+     <div class="p-8 text-center">
+      <div class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center" style="background: rgba(239, 68, 68, 0.2);">
+       <svg class="w-8 h-8" fill="none" stroke="#ef4444" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+       </svg>
+      </div>
+      <h3 class="font-display text-2xl font-black mb-3" style="color: #ffffff;">Delete Game?</h3>
+      <p class="mb-6" style="color: #a0aec0;">This action cannot be undone. The game will be permanently removed from your collection.</p>
+      <div class="flex gap-4"><button id="confirm-delete-btn" class="flex-1 px-6 py-3 rounded-lg font-display font-bold tracking-wider transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2" style="background: #ef4444; color: #ffffff;"> <span id="delete-text">DELETE</span>
+        <svg id="delete-spinner" class="w-5 h-5 animate-spin" style="display: none;" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+        </svg></button> <button id="cancel-delete-btn" class="flex-1 px-6 py-3 rounded-lg font-display font-bold tracking-wider transition-all duration-300 hover:scale-105" style="background: rgba(255, 255, 255, 0.1); color: #ffffff;"> CANCEL </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Add/Edit Site Modal -->
+   <div id="site-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" style="display: none;">
+    <div class="relative rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto gradient-border" style="background: #1a1a2e;">
+     <div class="p-8">
+      <div class="flex items-center justify-between mb-6">
+       <h2 class="font-display text-3xl font-black" style="color: #ffffff;" id="site-modal-title">ADD NEW SITE</h2><button id="close-site-modal" class="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110" style="background: rgba(255, 255, 255, 0.1); color: #ffffff;">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg></button>
+      </div>
+      <form id="site-form" class="space-y-6">
+       <div><label for="site-name" class="block text-sm font-bold mb-2" style="color: #ffffff;">Site Name</label> <input type="text" id="site-name" required class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #ff00aa; outline: none;" placeholder="Enter site name">
+       </div>
+       <div><label for="site-description" class="block text-sm font-bold mb-2" style="color: #ffffff;">Description</label> <textarea id="site-description" required rows="3" class="w-full px-4 py-3 rounded-lg font-body text-base resize-none" style="background: #2d2d3e; color: #ffffff; border: 2px solid #ff00aa; outline: none;" placeholder="Brief site description"></textarea>
+       </div>
+       <div><label for="site-url-input" class="block text-sm font-bold mb-2" style="color: #ffffff;">Site URL</label> <input type="url" id="site-url-input" required class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #ff00aa; outline: none;" placeholder="https://example.com">
+       </div>
+       <div><label for="site-tags" class="block text-sm font-bold mb-2" style="color: #ffffff;">Tags (comma separated)</label> <input type="text" id="site-tags" required class="w-full px-4 py-3 rounded-lg font-body text-base" style="background: #2d2d3e; color: #ffffff; border: 2px solid #ff00aa; outline: none;" placeholder="Browser Games, Multiplayer, Free">
+       </div>
+       <div class="grid sm:grid-cols-2 gap-6">
+        <div><label for="gradient-start" class="block text-sm font-bold mb-2" style="color: #ffffff;">Gradient Start Color</label> <input type="color" id="gradient-start" value="#e74c3c" class="w-full h-12 rounded-lg cursor-pointer" style="background: #2d2d3e; border: 2px solid #ff00aa;">
+        </div>
+        <div><label for="gradient-end" class="block text-sm font-bold mb-2" style="color: #ffffff;">Gradient End Color</label> <input type="color" id="gradient-end" value="#c0392b" class="w-full h-12 rounded-lg cursor-pointer" style="background: #2d2d3e; border: 2px solid #ff00aa;">
+        </div>
+       </div>
+       <div class="flex gap-4 pt-4"><button type="submit" id="site-submit-btn" class="flex-1 px-6 py-4 rounded-lg font-display font-bold tracking-wider transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #ff00aa, #fbbf24); color: #ffffff;"> <span id="site-submit-text">ADD SITE</span>
+         <svg id="site-submit-spinner" class="w-5 h-5 animate-spin" style="display: none;" fill="none" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+         </svg></button> <button type="button" id="site-cancel-btn" class="px-6 py-4 rounded-lg font-display font-bold tracking-wider transition-all duration-300 hover:scale-105" style="background: rgba(255, 255, 255, 0.1); color: #ffffff;"> CANCEL </button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div><!-- Game Sites Section -->
+   <section id="sites" class="py-20" style="background: #1a1a2e; scroll-margin-top: 80px;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-12">
+      <div>
+       <h2 class="font-display text-4xl font-black mb-4" style="color: #ffffff;">RECOMMENDED GAME SITES</h2>
+       <p class="text-lg" style="color: #a0aec0;">Discover amazing gaming platforms and communities</p>
+      </div><button id="add-site-btn" class="px-6 py-3 rounded-lg font-display text-sm font-bold tracking-wider transition-all duration-300 hover:scale-105" style="background: linear-gradient(135deg, #ff00aa, #fbbf24); color: #ffffff;"> + ADD SITE </button>
+     </div>
+     <div id="sites-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Sites will be rendered here -->
+     </div>
+     <div id="sites-empty-state" class="text-center py-20" style="display: none;">
+      <svg class="w-24 h-24 mx-auto mb-6 opacity-30" fill="none" stroke="#ff00aa" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+      </svg>
+      <h3 class="font-display text-2xl font-bold mb-3" style="color: #ffffff;">No Sites Yet</h3>
+      <p class="mb-6" style="color: #a0aec0;">Add your favorite gaming sites to share with the community!</p><button class="px-8 py-3 rounded-lg font-display font-bold tracking-wider transition-all duration-300 hover:scale-105" style="background: linear-gradient(135deg, #ff00aa, #fbbf24); color: #ffffff;"> ADD YOUR FIRST SITE </button>
+     </div>
+    </div>
+   </section><!-- News Section -->
+   <section id="news" class="py-20" style="background: #0a0a0f; scroll-margin-top: 80px;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <h2 class="font-display text-4xl font-black mb-12" style="color: #ffffff;">LATEST NEWS</h2>
+     <div class="grid md:grid-cols-3 gap-6">
+      <div class="rounded-xl overflow-hidden" style="background: #0a0a0f; border: 1px solid rgba(0, 255, 136, 0.2);">
+       <div class="aspect-video" style="background: linear-gradient(135deg, #2d3748, #1a202c);"></div>
+       <div class="p-6">
+        <div class="text-xs font-bold mb-2" style="color: #00ff88;">
+         DECEMBER 2024
+        </div>
+        <h3 class="font-display text-xl font-bold mb-3" style="color: #ffffff;">New Season Launch</h3>
+        <p class="text-sm" style="color: #a0aec0;">Experience fresh content with our biggest update yet.</p>
+       </div>
+      </div>
+      <div class="rounded-xl overflow-hidden" style="background: #0a0a0f; border: 1px solid rgba(0, 212, 255, 0.2);">
+       <div class="aspect-video" style="background: linear-gradient(135deg, #312e81, #1a202c);"></div>
+       <div class="p-6">
+        <div class="text-xs font-bold mb-2" style="color: #00d4ff;">
+         TOURNAMENT
+        </div>
+        <h3 class="font-display text-xl font-bold mb-3" style="color: #ffffff;">Championship Series</h3>
+        <p class="text-sm" style="color: #a0aec0;">Join the competition and win amazing prizes.</p>
+       </div>
+      </div>
+      <div class="rounded-xl overflow-hidden" style="background: #0a0a0f; border: 1px solid rgba(255, 0, 170, 0.2);">
+       <div class="aspect-video" style="background: linear-gradient(135deg, #7f1d1d, #1a202c);"></div>
+       <div class="p-6">
+        <div class="text-xs font-bold mb-2" style="color: #ff00aa;">
+         COMMUNITY
+        </div>
+        <h3 class="font-display text-xl font-bold mb-3" style="color: #ffffff;">Creator Spotlight</h3>
+        <p class="text-sm" style="color: #a0aec0;">Meet the talented creators in our community.</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Community Section -->
+   <section id="community" class="py-20" style="background: #0a0a0f; scroll-margin-top: 80px;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+     <h2 class="font-display text-4xl font-black mb-6" style="color: #ffffff;">JOIN THE COMMUNITY</h2>
+     <p class="text-xl mb-12 max-w-2xl mx-auto" style="color: #a0aec0;">Connect with millions of players worldwide, share your gaming moments, and be part of something legendary.</p>
+     <div class="grid md:grid-cols-4 gap-8 mb-12">
+      <div class="p-6 rounded-xl" style="background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.2);">
+       <div class="text-4xl font-black font-display mb-2" style="color: #00ff88;">
+        50K+
+       </div>
+       <div class="text-sm" style="color: #a0aec0;">
+        Active Players
+       </div>
+      </div>
+      <div class="p-6 rounded-xl" style="background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.2);">
+       <div class="text-4xl font-black font-display mb-2" style="color: #00d4ff;">
+        1M+
+       </div>
+       <div class="text-sm" style="color: #a0aec0;">
+        Games Played
+       </div>
+      </div>
+      <div class="p-6 rounded-xl" style="background: rgba(255, 0, 170, 0.1); border: 1px solid rgba(255, 0, 170, 0.2);">
+       <div class="text-4xl font-black font-display mb-2" style="color: #ff00aa;">
+        24/7
+       </div>
+       <div class="text-sm" style="color: #a0aec0;">
+        Support
+       </div>
+      </div>
+      <div class="p-6 rounded-xl" style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.2);">
+       <div class="text-4xl font-black font-display mb-2" style="color: #fbbf24;">
+        100+
+       </div>
+       <div class="text-sm" style="color: #a0aec0;">
+        Countries
+       </div>
+      </div>
+     </div><button class="px-8 py-4 rounded-xl font-display font-bold tracking-wider transition-all duration-300 hover:scale-105" style="background: linear-gradient(135deg, #00ff88, #00d4ff); color: #0a0a0f;"> JOIN DISCORD </button>
+    </div>
+   </section><!-- Footer -->
+   <footer class="py-12" style="background: #0a0a0f; border-top: 1px solid rgba(255,255,255,0.1);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+       <div class="w-8 h-8">
+        <svg viewbox="0 0 40 40" class="w-full h-full"><polygon points="20,2 38,12 38,28 20,38 2,28 2,12" fill="none" stroke="#00ff88" stroke-width="2" /> <path d="M12 16h6v8h-6zM22 16h6v8h-6z" stroke="#00ff88" stroke-width="2" fill="none" />
+        </svg>
+       </div><span class="font-display text-lg font-bold" style="color: #ffffff;">GAMEVAULT</span>
+      </div>
+      <div class="flex items-center gap-6"><a href="https://www.google.com/search?q=ghyuretraedfgbdhfju7ry6etrsfsbgdh" target="_blank" rel="noopener noreferrer" class="transition-colors hover:opacity-80 font-mono text-sm" style="color: #00ff88;"> ghyuretraedfgbdhfju7ry6etrsfsbgdh </a>
+      </div>
+      <p class="text-sm" style="color: #718096;">© 2024 GameVault. All rights reserved.</p>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    let games = [];
+    let sites = [];
+    let editingGame = null;
+    let editingSite = null;
+
+    const defaultConfig = {
+      site_title: 'GAMEVAULT',
+      hero_heading: 'LEVEL UP YOUR GAMING',
+      hero_subtext: 'Discover the ultimate gaming destination. Explore thousands of titles, connect with players worldwide, and dominate the leaderboards.',
+      featured_title: 'FEATURED GAMES',
+      background_color: '#0a0a0f',
+      surface_color: '#1a1a2e',
+      text_color: '#a0aec0',
+      primary_action_color: '#00ff88',
+      secondary_action_color: '#00d4ff',
+      font_family: 'Orbitron',
+      font_size: 16
+    };
+
+    // Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        games = data.filter(item => item.type === 'game' || !item.type);
+        sites = data.filter(item => item.type === 'site');
+        renderGames();
+        renderSites();
+        updateUIState();
+      }
+    };
+
+    async function initDataSDK() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      }
+    }
+
+    function renderGames() {
+      const container = document.getElementById('games-container');
+      const emptyState = document.getElementById('empty-state');
+      
+      if (games.length === 0) {
+        container.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      container.innerHTML = games.map(game => createGameCard(game)).join('');
+      
+      // Add event listeners to edit and delete buttons with touch support
+      games.forEach(game => {
+        const playBtn = document.getElementById(`play-${game.__backendId}`);
+        const editBtn = document.getElementById(`edit-${game.__backendId}`);
+        const deleteBtn = document.getElementById(`delete-${game.__backendId}`);
+        
+        if (playBtn) {
+          const handlePlay = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openGamePlayer(game);
+          };
+          playBtn.addEventListener('click', handlePlay);
+          playBtn.addEventListener('touchstart', handlePlay, { passive: false });
+        }
+        if (editBtn) {
+          const handleEdit = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openEditModal(game);
+          };
+          editBtn.addEventListener('click', handleEdit);
+          editBtn.addEventListener('touchstart', handleEdit, { passive: false });
+        }
+        if (deleteBtn) {
+          const handleDelete = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openDeleteModal(game);
+          };
+          deleteBtn.addEventListener('click', handleDelete);
+          deleteBtn.addEventListener('touchstart', handleDelete, { passive: false });
+        }
+      });
+    }
+
+    function renderSites() {
+      const container = document.getElementById('sites-container');
+      const emptyState = document.getElementById('sites-empty-state');
+      
+      if (sites.length === 0) {
+        container.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      container.innerHTML = sites.map(site => createSiteCard(site)).join('');
+      
+      // Add event listeners to edit and delete buttons
+      sites.forEach(site => {
+        const editBtn = document.getElementById(`edit-site-${site.__backendId}`);
+        const deleteBtn = document.getElementById(`delete-site-${site.__backendId}`);
+        
+        if (editBtn) {
+          const handleEdit = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openEditSiteModal(site);
+          };
+          editBtn.addEventListener('click', handleEdit);
+          editBtn.addEventListener('touchstart', handleEdit, { passive: false });
+        }
+        if (deleteBtn) {
+          const handleDelete = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openDeleteModal(site);
+          };
+          deleteBtn.addEventListener('click', handleDelete);
+          deleteBtn.addEventListener('touchstart', handleDelete, { passive: false });
+        }
+      });
+    }
+
+    function createSiteCard(site) {
+      const gradStart = site.gradientStart || '#e74c3c';
+      const gradEnd = site.gradientEnd || '#c0392b';
+      const tags = site.siteTags ? site.siteTags.split(',').map(t => t.trim()) : [];
+      
+      return `
+        <div class="relative group rounded-2xl overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl gradient-border" style="background: rgba(26, 26, 46, 0.8);">
+          <a href="${site.siteUrl}" target="_blank" rel="noopener noreferrer" class="block">
+            <div class="aspect-video relative overflow-hidden">
+              <div class="absolute inset-0" style="background: linear-gradient(135deg, ${gradStart}, ${gradEnd});">
+                <svg class="w-full h-full" viewBox="0 0 400 225">
+                  <rect fill="url(#grad-${site.__backendId})" width="400" height="225"/>
+                  <defs>
+                    <linearGradient id="grad-${site.__backendId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" style="stop-color:${gradStart}"/>
+                      <stop offset="100%" style="stop-color:${gradEnd}"/>
+                    </linearGradient>
+                  </defs>
+                  <text x="200" y="120" text-anchor="middle" fill="#ffffff" font-size="36" font-weight="900" font-family="Arial, sans-serif">${site.siteName.toUpperCase()}</text>
+                </svg>
+              </div>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+            </div>
+          </a>
+          <div class="p-6">
+            <h3 class="font-display text-2xl font-bold mb-3" style="color: #ffffff;">${site.siteName}</h3>
+            <p class="text-sm mb-4" style="color: #a0aec0;">${site.siteDescription}</p>
+            <div class="flex items-center gap-2 flex-wrap mb-4">
+              ${tags.map(tag => `<span class="px-3 py-1 rounded-full text-xs font-semibold" style="background: rgba(255, 0, 170, 0.2); color: #ff00aa;">${tag}</span>`).join('')}
+            </div>
+            <div class="flex gap-2">
+              <button id="edit-site-${site.__backendId}" class="flex-1 py-2 rounded-lg font-display font-bold text-sm transition-all hover:brightness-110" style="background: #00d4ff; color: #0a0a0f;">EDIT</button>
+              <button id="delete-site-${site.__backendId}" class="px-4 py-2 rounded-lg transition-all hover:brightness-110" style="background: #ef4444; color: #ffffff;">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createGameCard(game) {
+      const colors = ['#2d3748', '#312e81', '#7f1d1d', '#065f46', '#1e40af', '#713f12'];
+      const colorIndex = Math.abs(game.title.charCodeAt(0)) % colors.length;
+      const bgColor = colors[colorIndex];
+      
+      return `
+        <div class="game-card group rounded-2xl overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-2xl" style="background: #1a1a2e;">
+          <div class="aspect-[3/4] relative overflow-hidden">
+            <div class="absolute inset-0" style="background: linear-gradient(180deg, ${bgColor} 0%, #1a202c 100%);">
+              <svg class="w-full h-full" viewBox="0 0 150 200">
+                <rect fill="#1a202c" width="150" height="200"/>
+                <circle cx="75" cy="80" r="40" fill="${bgColor}" opacity="0.6"/>
+                <text x="75" y="90" text-anchor="middle" fill="#ffffff" font-size="48" font-weight="bold" opacity="0.3">${game.title.charAt(0)}</text>
+              </svg>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+            ${game.isNew ? `<div class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold" style="background: #ff00aa; color: white;">NEW</div>` : ''}
+            ${game.discount ? `<div class="absolute top-4 left-4 px-2 py-1 rounded text-xs font-bold" style="background: #ef4444; color: white;">${game.discount}</div>` : ''}
+            
+            <div class="absolute bottom-0 left-0 right-0 p-4 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 flex gap-2">
+              ${game.embedUrl ? `<button id="play-${game.__backendId}" class="flex-1 py-3 rounded-lg font-display font-bold text-sm transition-all flex items-center justify-center gap-2 hover:brightness-110" style="background: #ff00aa; color: #ffffff;">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/>
+                </svg>
+                PLAY
+              </button>` : ''}
+              <button id="edit-${game.__backendId}" class="${game.embedUrl ? '' : 'flex-1'} py-3 rounded-lg font-display font-bold text-sm transition-all hover:brightness-110 ${game.embedUrl ? 'px-4' : ''}" style="background: #00d4ff; color: #0a0a0f;">EDIT</button>
+              <button id="delete-${game.__backendId}" class="px-4 py-3 rounded-lg transition-all hover:brightness-110" style="background: #ef4444; color: #ffffff;">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="font-display font-bold text-lg flex-1" style="color: #ffffff;">${game.title}</h3>
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <svg class="w-4 h-4" fill="#fbbf24" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <span class="font-bold text-sm" style="color: #fbbf24;">${game.rating}</span>
+              </div>
+            </div>
+            <p class="text-xs mb-3 line-clamp-2" style="color: #a0aec0;">${game.description}</p>
+            <div class="flex items-center justify-between">
+              <span class="text-sm px-3 py-1 rounded-full" style="background: rgba(0, 255, 136, 0.2); color: #00ff88;">${game.genre}</span>
+              <span class="font-bold text-sm" style="color: #00ff88;">${game.price}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateUIState() {
+      const limitWarning = document.getElementById('limit-warning');
+      const addBtn = document.getElementById('add-game-btn');
+      const submitBtn = document.getElementById('submit-game-btn');
+      const totalRecords = games.length + sites.length;
+      
+      if (totalRecords >= 999) {
+        limitWarning.style.display = 'block';
+        addBtn.disabled = true;
+        addBtn.style.opacity = '0.5';
+        addBtn.style.cursor = 'not-allowed';
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+      } else {
+        limitWarning.style.display = 'none';
+        addBtn.disabled = false;
+        addBtn.style.opacity = '1';
+        addBtn.style.cursor = 'pointer';
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+      }
+    }
+
+    function openAddSiteModal() {
+      const totalRecords = games.length + sites.length;
+      if (totalRecords >= 999) {
+        showToast('Maximum limit of 999 items reached. Please delete some items first.', 'error');
+        return;
+      }
+      
+      editingSite = null;
+      document.getElementById('site-modal-title').textContent = 'ADD NEW SITE';
+      document.getElementById('site-submit-text').textContent = 'ADD SITE';
+      document.getElementById('site-form').reset();
+      document.getElementById('site-modal').style.display = 'flex';
+    }
+
+    function openEditSiteModal(site) {
+      editingSite = site;
+      document.getElementById('site-modal-title').textContent = 'EDIT SITE';
+      document.getElementById('site-submit-text').textContent = 'UPDATE SITE';
+      document.getElementById('site-name').value = site.siteName;
+      document.getElementById('site-description').value = site.siteDescription;
+      document.getElementById('site-url-input').value = site.siteUrl;
+      document.getElementById('site-tags').value = site.siteTags || '';
+      document.getElementById('gradient-start').value = site.gradientStart || '#e74c3c';
+      document.getElementById('gradient-end').value = site.gradientEnd || '#c0392b';
+      document.getElementById('site-modal').style.display = 'flex';
+    }
+
+    function closeSiteModal() {
+      document.getElementById('site-modal').style.display = 'none';
+      editingSite = null;
+    }
+
+    async function handleSiteFormSubmit(e) {
+      e.preventDefault();
+      
+      const totalRecords = games.length + sites.length;
+      if (!editingSite && totalRecords >= 999) {
+        showToast('Maximum limit of 999 items reached. Please delete some items first.', 'error');
+        return;
+      }
+      
+      const submitBtn = document.getElementById('site-submit-btn');
+      const submitText = document.getElementById('site-submit-text');
+      const submitSpinner = document.getElementById('site-submit-spinner');
+      
+      submitBtn.disabled = true;
+      submitText.style.display = 'none';
+      submitSpinner.style.display = 'block';
+      
+      const siteData = {
+        type: 'site',
+        siteName: document.getElementById('site-name').value,
+        siteDescription: document.getElementById('site-description').value,
+        siteUrl: document.getElementById('site-url-input').value,
+        siteTags: document.getElementById('site-tags').value,
+        gradientStart: document.getElementById('gradient-start').value,
+        gradientEnd: document.getElementById('gradient-end').value,
+        createdAt: editingSite ? editingSite.createdAt : new Date().toISOString()
+      };
+      
+      try {
+        let result;
+        if (editingSite) {
+          result = await window.dataSdk.update({
+            ...siteData,
+            __backendId: editingSite.__backendId
+          });
+        } else {
+          result = await window.dataSdk.create(siteData);
+        }
+        
+        if (result.isOk) {
+          closeSiteModal();
+        } else {
+          showToast('Failed to save site. Please try again.', 'error');
+        }
+      } catch (error) {
+        showToast('An error occurred. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitText.style.display = 'block';
+        submitSpinner.style.display = 'none';
+      }
+    }
+
+    function openAddModal() {
+      const totalRecords = games.length + sites.length;
+      if (totalRecords >= 999) {
+        showToast('Maximum limit of 999 items reached. Please delete some items first.', 'error');
+        return;
+      }
+      
+      editingGame = null;
+      document.getElementById('modal-title').textContent = 'ADD NEW GAME';
+      document.getElementById('submit-text').textContent = 'ADD GAME';
+      document.getElementById('game-form').reset();
+      document.getElementById('game-modal').style.display = 'flex';
+    }
+
+    function openEditModal(game) {
+      editingGame = game;
+      document.getElementById('modal-title').textContent = 'EDIT GAME';
+      document.getElementById('submit-text').textContent = 'UPDATE GAME';
+      document.getElementById('game-title').value = game.title;
+      document.getElementById('game-genre').value = game.genre;
+      document.getElementById('game-description').value = game.description;
+      document.getElementById('game-price').value = game.price;
+      document.getElementById('game-rating').value = game.rating;
+      document.getElementById('game-new').checked = game.isNew;
+      document.getElementById('game-discount').value = game.discount || '';
+      document.getElementById('game-url').value = game.url || '';
+      document.getElementById('game-embed-url').value = game.embedUrl || '';
+      document.getElementById('game-modal').style.display = 'flex';
+    }
+
+    function openGamePlayer(game) {
+      if (!game.embedUrl) return;
+      
+      document.getElementById('player-game-title').textContent = game.title;
+      document.getElementById('game-iframe').src = game.embedUrl;
+      document.getElementById('game-player-modal').style.display = 'flex';
+    }
+
+    function closeGamePlayer() {
+      document.getElementById('game-player-modal').style.display = 'none';
+      document.getElementById('game-iframe').src = '';
+    }
+
+    function closeModal() {
+      document.getElementById('game-modal').style.display = 'none';
+      editingGame = null;
+    }
+
+    let gameToDelete = null;
+
+    function openDeleteModal(game) {
+      gameToDelete = game;
+      document.getElementById('delete-modal').style.display = 'flex';
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('delete-modal').style.display = 'none';
+      gameToDelete = null;
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      
+      const totalRecords = games.length + sites.length;
+      if (!editingGame && totalRecords >= 999) {
+        showToast('Maximum limit of 999 items reached. Please delete some items first.', 'error');
+        return;
+      }
+      
+      const submitBtn = document.getElementById('submit-btn');
+      const submitText = document.getElementById('submit-text');
+      const submitSpinner = document.getElementById('submit-spinner');
+      
+      submitBtn.disabled = true;
+      submitText.style.display = 'none';
+      submitSpinner.style.display = 'block';
+      
+      const rating = parseFloat(document.getElementById('game-rating').value);
+      if (isNaN(rating) || rating < 1 || rating > 5) {
+        showToast('Rating must be between 1 and 5', 'error');
+        submitBtn.disabled = false;
+        submitText.style.display = 'block';
+        submitSpinner.style.display = 'none';
+        return;
+      }
+      
+      const gameData = {
+        type: 'game',
+        title: document.getElementById('game-title').value,
+        genre: document.getElementById('game-genre').value,
+        description: document.getElementById('game-description').value,
+        price: document.getElementById('game-price').value,
+        rating: rating,
+        isNew: document.getElementById('game-new').checked,
+        discount: document.getElementById('game-discount').value || '',
+        url: document.getElementById('game-url').value || '',
+        embedUrl: document.getElementById('game-embed-url').value || '',
+        createdAt: editingGame ? editingGame.createdAt : new Date().toISOString()
+      };
+      
+      try {
+        let result;
+        if (editingGame) {
+          result = await window.dataSdk.update({
+            ...gameData,
+            __backendId: editingGame.__backendId
+          });
+        } else {
+          result = await window.dataSdk.create(gameData);
+        }
+        
+        if (result.isOk) {
+          closeModal();
+        } else {
+          showToast('Failed to save game. Please try again.', 'error');
+        }
+      } catch (error) {
+        showToast('An error occurred. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitText.style.display = 'block';
+        submitSpinner.style.display = 'none';
+      }
+    }
+
+    async function handleDelete() {
+      if (!gameToDelete) return;
+      
+      const deleteBtn = document.getElementById('confirm-delete-btn');
+      const deleteText = document.getElementById('delete-text');
+      const deleteSpinner = document.getElementById('delete-spinner');
+      
+      deleteBtn.disabled = true;
+      deleteText.style.display = 'none';
+      deleteSpinner.style.display = 'block';
+      
+      try {
+        const result = await window.dataSdk.delete(gameToDelete);
+        
+        if (result.isOk) {
+          closeDeleteModal();
+        } else {
+          showToast('Failed to delete game. Please try again.', 'error');
+        }
+      } catch (error) {
+        showToast('An error occurred. Please try again.', 'error');
+      } finally {
+        deleteBtn.disabled = false;
+        deleteText.style.display = 'block';
+        deleteSpinner.style.display = 'none';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-8 right-8 px-6 py-4 rounded-lg font-bold shadow-2xl z-50 animate-slide-up';
+      toast.style.background = type === 'error' ? '#ef4444' : '#00ff88';
+      toast.style.color = '#ffffff';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+
+    // Event listeners
+    document.getElementById('add-game-btn').addEventListener('click', openAddModal);
+    document.getElementById('submit-game-btn').addEventListener('click', openAddModal);
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    document.getElementById('cancel-btn').addEventListener('click', closeModal);
+    document.getElementById('game-form').addEventListener('submit', handleFormSubmit);
+    document.getElementById('confirm-delete-btn').addEventListener('click', handleDelete);
+    document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
+    document.getElementById('close-player').addEventListener('click', closeGamePlayer);
+    
+    // Site modal event listeners
+    document.getElementById('add-site-btn').addEventListener('click', openAddSiteModal);
+    document.getElementById('close-site-modal').addEventListener('click', closeSiteModal);
+    document.getElementById('site-cancel-btn').addEventListener('click', closeSiteModal);
+    document.getElementById('site-form').addEventListener('submit', handleSiteFormSubmit);
+
+    // Close modals on backdrop click
+    document.getElementById('game-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'game-modal') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModal();
+      }
+    });
+    document.getElementById('delete-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'delete-modal') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeDeleteModal();
+      }
+    });
+    document.getElementById('game-player-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'game-player-modal') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeGamePlayer();
+      }
+    });
+    document.getElementById('site-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'site-modal') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeSiteModal();
+      }
+    });
+
+    // ESC key to close modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('game-player-modal').style.display === 'flex') {
+          closeGamePlayer();
+        } else if (document.getElementById('game-modal').style.display === 'flex') {
+          closeModal();
+        } else if (document.getElementById('site-modal').style.display === 'flex') {
+          closeSiteModal();
+        } else if (document.getElementById('delete-modal').style.display === 'flex') {
+          closeDeleteModal();
+        }
+      }
+    });
+
+    // Empty state button
+    document.querySelector('#empty-state button').addEventListener('click', openAddModal);
+    document.querySelector('#sites-empty-state button').addEventListener('click', openAddSiteModal);
+
+    // Element SDK
+    async function onConfigChange(config) {
+      const siteTitle = document.getElementById('site-title');
+      if (siteTitle) {
+        siteTitle.textContent = config.site_title || defaultConfig.site_title;
+      }
+
+      const heroHeading = document.getElementById('hero-heading');
+      if (heroHeading) {
+        const headingText = config.hero_heading || defaultConfig.hero_heading;
+        const words = headingText.split(' ');
+        const lastWord = words.pop();
+        heroHeading.innerHTML = `${words.join(' ')}<br><span style="background: linear-gradient(90deg, ${config.primary_action_color || defaultConfig.primary_action_color}, ${config.secondary_action_color || defaultConfig.secondary_action_color}, #ff00aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${lastWord}</span>`;
+      }
+
+      const heroSubtext = document.getElementById('hero-subtext');
+      if (heroSubtext) {
+        heroSubtext.textContent = config.hero_subtext || defaultConfig.hero_subtext;
+      }
+
+      const featuredTitle = document.getElementById('featured-title');
+      if (featuredTitle) {
+        featuredTitle.textContent = config.featured_title || defaultConfig.featured_title;
+      }
+
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+
+      document.querySelectorAll('section')[1].style.background = bgColor;
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.style.color = textColor;
+      });
+
+      const footer = document.querySelector('footer');
+      if (footer) {
+        footer.style.background = bgColor;
+      }
+
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'sans-serif';
+      document.querySelectorAll('.font-display').forEach(el => {
+        el.style.fontFamily = `${fontFamily}, ${baseFontStack}`;
+      });
+
+      const baseSize = config.font_size || defaultConfig.font_size;
+      document.querySelectorAll('h1').forEach(el => {
+        el.style.fontSize = `${baseSize * 3.5}px`;
+      });
+      document.querySelectorAll('h2').forEach(el => {
+        el.style.fontSize = `${baseSize * 2.25}px`;
+      });
+      document.querySelectorAll('h3').forEach(el => {
+        el.style.fontSize = `${baseSize * 1.25}px`;
+      });
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              config.primary_action_color = value;
+              window.elementSdk.setConfig({ primary_action_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => {
+              config.secondary_action_color = value;
+              window.elementSdk.setConfig({ secondary_action_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['site_title', config.site_title || defaultConfig.site_title],
+        ['hero_heading', config.hero_heading || defaultConfig.hero_heading],
+        ['hero_subtext', config.hero_subtext || defaultConfig.hero_subtext],
+        ['featured_title', config.featured_title || defaultConfig.featured_title]
+      ]);
+    }
+
+    // Initialize SDKs and add sample games
+    let hasInitializedSampleData = false;
+    
+    async function initializeApp() {
+      await initDataSDK();
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+      }
+      
+      // Add sample games if collection is empty (only once)
+      setTimeout(async () => {
+        if (!hasInitializedSampleData && games.length === 0 && sites.length === 0 && window.dataSdk) {
+          hasInitializedSampleData = true;
+          const sampleGames = [
+            {
+              type: 'game',
+              title: "Shell Shockers",
+              genre: "Action Shooter",
+              description: "Hilarious egg-themed multiplayer shooter. Crack your opponents in this unique FPS experience!",
+              price: "FREE",
+              rating: 4.7,
+              isNew: true,
+              discount: "",
+              url: "https://shellshock.io/",
+              embedUrl: "https://shellshock.io/",
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'game',
+              title: "Agar.io",
+              genre: "Multiplayer",
+              description: "Control a cell and eat smaller cells to grow bigger while avoiding larger players in this classic io game.",
+              price: "FREE",
+              rating: 4.8,
+              isNew: true,
+              discount: "",
+              url: "https://agar.io/",
+              embedUrl: "",
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'game',
+              title: "Cyber Strike",
+              genre: "Action Shooter",
+              description: "Fast-paced shooter set in a dystopian future. Team up with friends for intense multiplayer battles.",
+              price: "FREE",
+              rating: 4.7,
+              isNew: false,
+              discount: "",
+              url: "https://krunker.io/",
+              embedUrl: "https://krunker.io/",
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'game',
+              title: "Retro Bowl",
+              genre: "Sports",
+              description: "Manage your football team to glory in this addictive retro-style sports game with deep strategy.",
+              price: "FREE",
+              rating: 4.8,
+              isNew: false,
+              discount: "",
+              url: "https://www.crazygames.com/game/retro-bowl",
+              embedUrl: "https://www.crazygames.com/embed/retro-bowl",
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'game',
+              title: "Slither.io",
+              genre: "Multiplayer",
+              description: "Grow your snake by eating glowing orbs and outmaneuver opponents in this addictive io game.",
+              price: "FREE",
+              rating: 4.6,
+              isNew: false,
+              discount: "",
+              url: "https://slither.io/",
+              embedUrl: "https://slither.io/",
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'game',
+              title: "Subway Surfers",
+              genre: "Endless Runner",
+              description: "Run, dodge, and dash through subway tracks while collecting coins and avoiding obstacles in this endless runner.",
+              price: "FREE",
+              rating: 4.9,
+              isNew: true,
+              discount: "",
+              url: "https://poki.com/en/g/subway-surfers",
+              embedUrl: "https://poki.com/en/g/subway-surfers",
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'game',
+              title: "1v1.LOL",
+              genre: "Battle Royale",
+              description: "Build and battle in this competitive 1v1 shooter. Practice your skills and dominate the arena!",
+              price: "FREE",
+              rating: 4.7,
+              isNew: false,
+              discount: "",
+              url: "https://1v1.lol/",
+              embedUrl: "https://1v1.lol/",
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'game',
+              title: "Fireboy and Watergirl",
+              genre: "Puzzle Co-op",
+              description: "Work together to solve puzzles in this classic two-player platformer. Perfect for playing with a friend!",
+              price: "FREE",
+              rating: 4.8,
+              isNew: false,
+              discount: "",
+              url: "https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple",
+              embedUrl: "https://www.crazygames.com/embed/fireboy-and-watergirl-the-forest-temple",
+              createdAt: new Date().toISOString()
+            }
+          ];
+
+          const sampleSites = [
+            {
+              type: 'site',
+              siteName: 'CrazyGames',
+              siteDescription: 'Thousands of free online games including action, racing, puzzle games, and more. No downloads required.',
+              siteUrl: 'https://www.crazygames.com/',
+              siteTags: 'Browser Games, FREE',
+              gradientStart: '#e74c3c',
+              gradientEnd: '#c0392b',
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'site',
+              siteName: 'Poki',
+              siteDescription: 'Play free online games for mobile, tablet and desktop. From action to puzzle, we\'ve got them all!',
+              siteUrl: 'https://poki.com/',
+              siteTags: 'Mobile Friendly, FREE',
+              gradientStart: '#00D4AA',
+              gradientEnd: '#00A78E',
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'site',
+              siteName: 'Kongregate',
+              siteDescription: 'Discover thousands of games with achievements, chat, and an amazing community of players.',
+              siteUrl: 'https://www.kongregate.com/',
+              siteTags: 'Community, FREE',
+              gradientStart: '#e74c3c',
+              gradientEnd: '#8e44ad',
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'site',
+              siteName: 'Miniclip',
+              siteDescription: 'Play pool, racing, soccer, and hundreds of other games. One of the largest free gaming sites.',
+              siteUrl: 'https://www.miniclip.com/',
+              siteTags: 'Classic Games, Multiplayer',
+              gradientStart: '#FF6B35',
+              gradientEnd: '#F7931E',
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'site',
+              siteName: 'Armor Games',
+              siteDescription: 'Award-winning indie games, flash games, and browser games. Quality gaming since 2005.',
+              siteUrl: 'https://armorgames.com/',
+              siteTags: 'Indie Games, Strategy',
+              gradientStart: '#1E3A8A',
+              gradientEnd: '#3B82F6',
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'site',
+              siteName: 'Newgrounds',
+              siteDescription: 'Everything by everyone - games, movies, art, and audio created by an amazing community of creators.',
+              siteUrl: 'https://www.newgrounds.com/games',
+              siteTags: 'Community, Indie',
+              gradientStart: '#FF9500',
+              gradientEnd: '#FF5C00',
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'site',
+              siteName: 'Y8 Games',
+              siteDescription: 'Over 70,000 free online games to play. New games added daily across all genres and platforms.',
+              siteUrl: 'https://www.y8.com/',
+              siteTags: 'Huge Library, FREE',
+              gradientStart: '#9333EA',
+              gradientEnd: '#7C3AED',
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'site',
+              siteName: 'Addicting Games',
+              siteDescription: 'The largest source of free games including arcade, strategy, action, racing, and more.',
+              siteUrl: 'https://www.addictinggames.com/',
+              siteTags: 'Variety, All Ages',
+              gradientStart: '#DC2626',
+              gradientEnd: '#991B1B',
+              createdAt: new Date().toISOString()
+            },
+            {
+              type: 'site',
+              siteName: 'Coolmath Games',
+              siteDescription: 'Brain-training games that are actually fun! Logic, strategy, puzzle games and more.',
+              siteUrl: 'https://www.coolmathgames.com/',
+              siteTags: 'Educational, Puzzle',
+              gradientStart: '#0EA5E9',
+              gradientEnd: '#0284C7',
+              createdAt: new Date().toISOString()
+            }
+          ];
+          
+          for (const game of sampleGames) {
+            await window.dataSdk.create(game);
+          }
+
+          for (const site of sampleSites) {
+            await window.dataSdk.create(site);
+          }
+        }
+      }, 500);
+    }
+    
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c8545560213c30b',t:'MTc3MDE1Njc1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
